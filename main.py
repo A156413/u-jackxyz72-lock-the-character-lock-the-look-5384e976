@@ -22,6 +22,9 @@ def main() -> None:
     for pillar in ("reference sheet", "identity anchors", "SHOT TEMPLATE",
                    "seed", "LoRA", "Negative:", "VOICE", "FINISH"):
         assert pillar in ENTRY, f"missing pillar {pillar}"
+    # All five numbered steps must be present and in order.
+    positions = [ENTRY.index(f"{n})") for n in range(1, 6)]
+    assert positions == sorted(positions), "numbered steps out of order"
     os.makedirs("/output", exist_ok=True)
     path = "/output/entry.txt"
     with open(path, "w", encoding="utf-8") as fh:
