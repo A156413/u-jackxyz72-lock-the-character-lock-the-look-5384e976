@@ -3,6 +3,13 @@
 Writes one reusable AI-video formula (character reference sheet, identity
 anchors, shot template, continuity, voice, finish) to /output/entry.txt.
 Gate: 1-1000 UTF-8 characters.
+
+Design note: the formula's core idea is verbatim reuse -- the identity
+anchor block is written once and pasted unchanged into every shot prompt,
+so consistency comes from never re-describing the character from memory.
+The validation in main() therefore guards not just the length gate but
+also that every pillar of that workflow (reference sheet, anchors, shot
+template, seed, negative prompt, voice, finish) survives any future edit.
 """
 
 import os
@@ -25,6 +32,11 @@ def main() -> None:
     # All five numbered steps must be present and in order.
     positions = [ENTRY.index(f"{n})") for n in range(1, 6)]
     assert positions == sorted(positions), "numbered steps out of order"
+    # No stray leading/trailing whitespace, and the UTF-8 byte length must
+    # also fit the gate (guards against a future non-ASCII edit silently
+    # inflating the encoded size past the character count).
+    assert ENTRY == ENTRY.strip(), "entry has leading/trailing whitespace"
+    assert len(ENTRY.encode("utf-8")) <= MAX_CHARS, "entry exceeds UTF-8 byte gate"
     os.makedirs("/output", exist_ok=True)
     path = "/output/entry.txt"
     with open(path, "w", encoding="utf-8") as fh:
